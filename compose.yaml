@@ -1,0 +1,25 @@
+name: devops-lr7
+services:
+  jenkins:
+    build: ./jenkins
+    container_name: jenkins
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - jenkins_home:/var/jenkins_home
+      - site:/srv/site
+  web:
+    image: nginx:alpine
+    container_name: web
+    restart: unless-stopped
+    depends_on:
+      - jenkins
+    ports:
+      - "127.0.0.1:8081:80"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - site:/srv/site:ro
+volumes:
+  jenkins_home:
+  site:
